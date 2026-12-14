@@ -34,7 +34,10 @@ def dominant_matrix(size, seed=None, margin=1.0, *, radius=None):
     if radius is not None:
         _check_radius(size, radius)
         matrix = -np.abs(off_diagonal(size, seed))
-        np.fill_diagonal(matrix, -matrix.sum(axis=1) / radius)
+        row_sums = -matrix.sum(axis=1)
+        if np.any(row_sums == 0):
+            raise ValueError('存在非对角元全为零的行，无法按目标谱半径构造，请更换随机种子')
+        np.fill_diagonal(matrix, row_sums / radius)
         return matrix
     if not np.isfinite(margin) or margin <= 0:
         raise ValueError('对角占优余量必须为正且有限')
@@ -58,11 +61,17 @@ def normal_jacobi_matrix(size, seed=None, radius=0.7):
     _check_radius(size, radius)
     weights = np.abs(off_diagonal(size, seed))
     symmetric = weights + weights.T
-    return np.eye(size) - symmetric * (radius / spectral_radius(symmetric))
+    scale = spectral_radius(symmetric)
+    if scale == 0:
+        raise ValueError('对称权重矩阵的谱半径为零，无法归一化，请更换随机种子')
+    return np.eye(size) - symmetric * (radius / scale)
 
 
 def transient_matrix(size, seed=None, radius=0.7):
-    """上移放大链末端接二阶反馈块。用末坐标单位向量作初始误差。"""
+    """上移放大链末端接二阶反馈块。建议用末坐标单位向量复现瞬态。
+
+    size >= 3 时首坐标单位误差一步归零。随机初值的放大程度取决于方向。
+    """
     _check_radius(size, radius)
     gains = np.random.default_rng(seed).uniform(1.6, 2.2, size - 1)
     matrix = np.eye(size) - np.diag(gains, 1)

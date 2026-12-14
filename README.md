@@ -58,7 +58,34 @@ series = [shifted_matrix(remainder, shift) for shift in (1, 2, 4, 8)]
 **复现误差变化**时，可直接迭代 `error = iteration @ error`，其中 `iteration` 为 `jacobi_matrix(matrix)` 或 `gs_matrix(matrix)`。默认八阶样本的检查条件如下。
 
 - `normal_jacobi` 用 `np.ones(8)` 作为初始误差，拟合第 20 至 40 轮的 log 欧氏范数。若用实际解相减计算误差，需排除已达到舍入误差水平的轮次。
-- `transient` 用 `np.eye(8)[-1]` 作为初始误差。两种方法均在第 7 轮达到峰值，随后趋近于零。换初始方向后需要重新测量峰值。
+- `transient` 推荐用末坐标单位向量作初始误差。默认八阶样本中两种方法均在第 7 轮达到峰值，随后趋近于零。若用实际求解器，按 `x0 = x_star + error` 设置初值。
+
+### 初始方向如何影响瞬态
+
+三阶及以上时，首坐标单位误差在两种方法中都会一步归零。末坐标单位误差则沿超对角线逐级放大。随机初值也可能出现明显峰值，但末分量非零并不保证误差超过初始值。例如默认八阶样本中，若首分量为 1、末分量为 1e-8、其余分量为零，第一步之后只剩下末坐标激发的微小误差。
+
+以下代码可接在上面的示例之后运行。以第 0 轮为基准，峰值倍数大于 1 表示出现瞬态放大。
+
+```python
+import numpy as np
+from iteration_matrix import jacobi_matrix, gs_matrix
+
+matrix = next(mat for label, _, mat in samples if label == 'transient')
+size = len(matrix)
+first, last = np.eye(size)[[0, -1]]
+random_error = np.random.default_rng(42).normal(size=size)
+for build in (jacobi_matrix, gs_matrix):
+    iteration = build(matrix)
+    for initial in (first, last, random_error, first + 1e-8 * last):
+        error = initial / np.linalg.norm(initial)
+        norms = [np.linalg.norm(error)]
+        for step in range(100):
+            error = iteration @ error
+            norms.append(np.linalg.norm(error))
+        print(build.__name__, '峰值轮次', np.argmax(norms), '放大倍数', max(norms) / norms[0])
+```
+
+若对称权重矩阵谱半径为零，或指定 `radius` 的占优矩阵出现非对角元全零的行，生成器会抛出 `ValueError`。此时可更换随机种子重新生成。
 
 ## 二维相图推导
 
