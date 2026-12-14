@@ -41,7 +41,24 @@ remainder = off_diagonal(size=8, seed=42)
 series = [shifted_matrix(remainder, shift) for shift in (1, 2, 4, 8)]
 ```
 
-默认生成 60 个样本，依次为一般均匀随机矩阵、严格行对角占优矩阵、对称正定矩阵，每类 20 个。可单独调用 `random_matrix`、`dominant_matrix`、`spd_matrix`。扫描 A = tI + R 时固定同一个零对角矩阵 R，仅改变 t。区分正规与非正规时应检查迭代矩阵 B 是否满足 BᵀB = BBᵀ。
+默认生成 100 个系数矩阵 A，每类 20 个，返回格式仍为 `(类别, 编号, A)`。旧版 `dominant` 样本已更换，历史统计需要重算。扫描 A = tI + R 时固定同一个零对角矩阵 R，仅改变 t。
+
+| 类别 | 生成方式及用途 |
+| --- | --- |
+| `general` | 一般均匀随机矩阵，保留发散案例 |
+| `dominant` | 严格行对角占优。使非负 B_J 的行和均为 r，故全 1 向量对应特征值 r，且无穷范数为 r，谱半径恰为 r |
+| `spd` | 对称正定 A，GS 收敛，Jacobi 需单独判断 |
+| `normal_jacobi` | A = I − rS/ρ(S)，S 为对称零对角非负矩阵，故 B_J 对称正规，ρ(B_J) = r |
+| `transient` | 上超对角线逐级放大误差，末尾两维形成反馈，ρ(B_J) = r，ρ(B_GS) = r²，r 在 0.55 至 0.85 之间随机取值 |
+
+`dominant` 和 `normal_jacobi` 的 r 均匀覆盖 0.10 至 0.95。单独调用 `dominant_matrix(size, seed, margin)` 仍按原余量生成。只有一阶时迭代矩阵恒为零，仅保留前三类。
+
+**正规性按实际迭代矩阵 B 判断**，检查 BᵀB = BBᵀ。标准 GS 的第一列为零，正规性要求每一行与对应列的欧氏范数相等，因此第一行也必须为零。由 (D+L)B = −U 可知 U 第一行也为零，去掉首行首列后重复推理，最终 B 只能是零矩阵。此时 log ρ 无定义，正规样本的有限斜率拟合只对 Jacobi 报告。GS 按非正规样本单列。
+
+**复现误差变化**时，可直接迭代 `error = iteration @ error`，其中 `iteration` 为 `jacobi_matrix(matrix)` 或 `gs_matrix(matrix)`。默认八阶样本的检查条件如下。
+
+- `normal_jacobi` 用 `np.ones(8)` 作为初始误差，拟合第 20 至 40 轮的 log 欧氏范数。若用实际解相减计算误差，需排除已达到舍入误差水平的轮次。
+- `transient` 用 `np.eye(8)[-1]` 作为初始误差。两种方法均在第 7 轮达到峰值，随后趋近于零。换初始方向后需要重新测量峰值。
 
 ## 二维相图推导
 
