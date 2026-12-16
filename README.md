@@ -2,9 +2,43 @@
 
 谱半径与迭代收敛性：Jacobi / Gauss-Seidel 收敛性分析与图上标签传播
 
-本分支提供实稠密矩阵的迭代矩阵构造、可复现的矩阵生成器和二维参数相图。
+本项目对应[高级工程数学第 4 题](https://engineering-math-2026-fulltime.pages.dev/report-guides/project-ideas/#4-jacobi-gauss-seidel)。10 月 8 日课堂作业覆盖 Jacobi 可用性判定及迭代过程。项目进一步比较 Jacobi 与前向 Gauss–Seidel（GS）的收敛条件、渐近速度与瞬态现象，并用两种更新方法求同一个图标签传播系统。
 
-## 运行
+本地打开 [实验结果.html](实验结果.html) 可离线查看实测表格、核心图与传播回放。直接查看 [标签传播对照表](results/标签传播对照表.csv)、[矩阵统计](results/matrix_summary.csv) 或 [完整实验方法与文件索引](实验方法.md)。
+
+### 版本与分支
+
+- [基础版本 04046dd3](https://github.com/LANJM1/SpectralIteration/commit/04046dd3b2c033235340b616a8c30faa84a11aea) 提供迭代矩阵、样本生成器和两张二维相图。这些文件保持原样。
+- `B-convergence` 在基础版本上增加统计实验、对角扫描和反例。使用 `python matrix_experiments.py` 可单独重算矩阵数据。
+- `C-HZX` 从 `B-convergence` 的 `326a2a2` 继续开发，包括全部统计实验、图标签传播、两组动画、离线页面及测试。用 `git log --oneline 04046dd3..HEAD` 可查看本次各项改动。
+
+### 传播动画
+
+- [Cora 全图 MP4](figures/cora_diffusion.mp4) · [Cora 全图 GIF](figures/cora_diffusion.gif) · [Zachary GIF](figures/zachary_diffusion.gif)
+- Cora 动画覆盖全部 2708 篇论文，采用首次种子划分、Jacobi 和 α = 0.9。第 9 轮全部论文首次获得分数，第 132 轮相对残差首次达到容差。
+- 已有实验数据时，单独运行 `python cora_animation.py` 即可生成 Cora GIF。安装 requirements.txt 中的 imageio-ffmpeg 后还会生成 H.264 MP4，适合插入幻灯片。用 `python result_page.py` 刷新离线页面中的动画。
+
+## 一次复现统计与图实验
+
+从仓库下载后，可先在项目根目录执行 `python verify_results.py`。它会依据 [SHA256SUMS](SHA256SUMS) 校验提交时的 32 个结果与图表文件，不需要安装第三方包。重新运行实验会刷新统计、计时、图表和回放，保留原二维相图。计时和图形渲染随机器而异，重跑后请用数值测试核对。
+
+本次实验使用 Python 3.12。在 Windows PowerShell 中，已按 requirements.txt 安装依赖并建立 .venv 后，可在项目目录运行以下命令。
+
+```powershell
+& .\.venv\Scripts\python.exe -X utf8 run_experiments.py
+```
+
+新环境可使用 Python 3.11 或 3.12 与 requirements.txt，或使用下方 Conda 环境。首次运行需联网读取 Cora 的两个文件，已有校验通过的 data/cora 文件时全程离线。作图使用系统中文字体，支持微软雅黑、思源黑体、苹方等。
+
+```bash
+python -m pip install -r requirements.txt
+python run_experiments.py
+python test_experiments.py
+```
+
+完整入口检验原相图公式，执行矩阵实验、图实验与 14 项检查，随后导出图表和实验页。已有完整 results 目录时，用 `python run_experiments.py --redraw` 复核并重画。单独运行 `python matrix_experiments.py` 或 `python label_propagation.py` 可以只刷新一部分数值记录，之后用 --redraw 同步图表。
+
+## 单独复现二维相图
 
 首次使用时在仓库根目录运行以下命令。已有环境可跳过第一行。
 
