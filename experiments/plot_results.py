@@ -8,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from experiment_io import FIGURES, METHODS, TOL, read_table
+from experiments.experiment_io import FIGURES, METHODS, TOL, read_table
 
 INK, TICK, GUIDE = '#142d46', '#486079', '#dce4eb'
 BLUE, RED, TEAL = '#1858a4', '#ce4c20', '#008274'
@@ -18,11 +18,11 @@ COLOR = dict(Jacobi=BLUE, GS=RED)
 def style():
     fonts = {f.name for f in font_manager.fontManager.ttflist}
     chosen = next((f for f in ('Microsoft YaHei', 'Noto Sans CJK SC', 'Source Han Sans SC',
-                  'PingFang SC', 'SimHei', 'WenQuanYi Micro Hei') if f in fonts), None)
+                  'PingFang SC', 'Hiragino Sans GB', 'PingFang HK', 'SimHei', 'WenQuanYi Micro Hei') if f in fonts), None)
     if not chosen:
         warnings.warn('请安装中文字体，如 Noto Sans CJK SC')
     plt.rcParams.update({
-        'font.family': [chosen or 'DejaVu Sans', 'DejaVu Sans'],
+        'font.family': ['DejaVu Sans', chosen] if chosen else ['DejaVu Sans'],
         'font.size': 10.5, 'text.color': INK, 'axes.titlecolor': INK,
         'axes.labelcolor': INK, 'axes.titlelocation': 'left', 'axes.titlepad': 12,
         'axes.titlesize': 12, 'axes.titleweight': 'bold', 'axes.spines.top': False,
@@ -85,7 +85,7 @@ def fit_plot():
         bx.scatter(np.median(errs), y, marker='D', s=48, ec='white', lw=1, color=INK, zorder=5)
         bx.text(.018, (y + .78) / 3.22, label, transform=bx.transAxes,
                 size=9.8, color=INK, weight='bold', va='bottom')
-    ax.set(xlim=(low,.07), ylim=(low,.07), xlabel=r'理论斜率  $\log \rho(B)$',
+    ax.set(xlim=(low,.07), ylim=(low,.07), xlabel=r'理论斜率  log ρ(B)',
            ylabel='实测斜率', title='A   理论斜率与实测斜率')
     ax.legend(loc='upper left', fontsize=8.8)
     bx.set_xscale('log')
@@ -175,8 +175,8 @@ def scan_plot():
                color=TEAL, fontsize=9.1)
     ax.axhline(1,color=TICK,lw=1.1,ls='--')
     ax.text(3.86,1.08,'收敛边界',color=TICK,size=9)
-    ax.set(title='A   两种迭代矩阵的谱半径',ylabel=r'谱半径  $\rho(B)$',ylim=(0,3))
-    bx.set(title='B   相对误差首次降至 $10^{-6}$ 的轮次',ylabel='迭代轮数')
+    ax.set(title='A   两种迭代矩阵的谱半径',ylabel=r'谱半径  ρ(B)',ylim=(0,3))
+    bx.set(title='B   相对误差首次降至 10⁻⁶ 的轮次',ylabel='迭代轮数')
     count = int(take(rows,method='Jacobi',t=1.75)[0]['k_error'])
     bx.annotate(f't = 1.75\nJacobi  {count} 轮',xy=(1.75,count),xytext=(2.06,950),
                 fontsize=9,color=BLUE,arrowprops=dict(arrowstyle='-',color=BLUE))

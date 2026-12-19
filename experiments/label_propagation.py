@@ -7,8 +7,8 @@ from scipy import sparse
 from scipy.sparse.linalg import LinearOperator, eigs, splu
 from threadpoolctl import threadpool_limits
 
-from graph_data import cora, zachary, seed_mask, make_rhs
-from experiment_io import METHODS, RESULTS, TOL, save_table
+from experiments.graph_data import cora, zachary, seed_mask, make_rhs
+from experiments.experiment_io import METHODS, RESULTS, TOL, save_table
 
 ALPHAS = (0.5, 0.9, 0.99)
 SPLITS = tuple(range(20261216, 20261226))

@@ -10,11 +10,11 @@ from scipy import sparse
 from scipy.spatial import cKDTree
 from threadpoolctl import threadpool_limits
 
-from diffusion import PALETTE, GRAY, load_layout, node_colors
-from experiment_io import FIGURES, RESULTS, TOL, read_table
-from graph_data import cora, make_rhs
-from label_propagation import Propagator, SPLITS, maxnorm
-from plot_results import INK, TICK, TEAL, BLUE, style
+from experiments.diffusion import PALETTE, GRAY, load_layout, node_colors
+from experiments.experiment_io import FIGURES, RESULTS, TOL, read_table
+from experiments.graph_data import cora, make_rhs
+from experiments.label_propagation import Propagator, SPLITS, maxnorm
+from experiments.plot_results import INK, TICK, TEAL, BLUE, style
 
 FPS = 20
 WIDTH, HEIGHT = 1600, 900

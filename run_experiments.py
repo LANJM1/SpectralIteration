@@ -6,13 +6,13 @@ import unittest
 from threadpoolctl import threadpool_limits
 
 from phase_diagram import verify_formulas
-from matrix_experiments import run_matrices
-from label_propagation import run_graphs
-from plot_results import draw_results
-from diffusion import draw_diffusion
-from cora_animation import render_cora
-from result_page import build_page
-from experiment_io import ROOT
+from experiments.matrix_experiments import run_matrices
+from experiments.label_propagation import run_graphs
+from experiments.plot_results import draw_results
+from experiments.diffusion import draw_diffusion
+from experiments.cora_animation import render_cora
+from experiments.result_page import build_page
+from experiments.experiment_io import ROOT
 
 
 def main():

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<title>谱半径与迭代收敛性 · 高级工程数学</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#eef2f5;color:#18334b;font:10.8pt/1.58 "PingFang SC","Microsoft YaHei",sans-serif}
+section{position:relative;background:white;width:210mm;height:296mm;padding:13mm 18mm;margin:0 auto;break-after:page}
+section:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;font-size:9pt;color:#176c70;border-bottom:1px solid #679c9e;padding-bottom:2mm}
+footer{position:absolute;bottom:11mm;left:18mm;right:18mm;border:0;border-top:1px solid #abc3cf;padding-top:2mm;color:#50687e}
+h1{font-size:22pt;line-height:1.35;margin:6mm 0 3mm;letter-spacing:.4pt}
+h2{font-size:13pt;color:#096e69;margin:4mm 0 1mm}
+p{margin:2mm 0 3mm}
+aside{background:#edf6f6;padding:3mm 4mm;border-left:3px solid #147674;margin:4mm 0}
+img{width:100%;display:block;margin:3mm auto}
+.pair{display:flex}.pair img{width:49%}
+small{display:block;color:#496276;font-size:9.4pt;line-height:1.55}
+table{border-collapse:collapse;width:100%;font-size:10pt;margin:3mm 0}
+td,th{text-align:right;padding:1.5mm 2mm;border-bottom:1px solid #cedce2}
+td:first-child,th:first-child{text-align:left}th{background:#e9f1f5}
+@media print{body{background:white;print-color-adjust:exact}}
+</style>
+<section>
+<header>高级工程数学　/　第 4 题 <span>01　收敛判据</span></header>
+<h1>谱半径与迭代收敛性</h1>
+<p>Jacobi 与 Gauss–Seidel（GS）都能用来求解 Ax = b。给定同一个方程组，两种方法是否同时收敛？谱半径较小，是否意味着每一步误差都更小？我们从二阶方程出发，再用 400 个矩阵和两张真实网络检验这两个问题。</p>
+<h2>从分量更新得到误差递推</h2>
+<p>令 A = D + L + U，其中 D 为可逆对角阵，L、U 分别保留严格下、上三角部分。Jacobi 全部使用上一轮的值，GS 按行依次代入已经更新的分量。将迭代式与精确解满足的等式相减，得到 eₖ₊₁ = Beₖ，其中 eₖ = xₖ − x*。</p>
+<aside>B<sub>J</sub> = −D⁻¹(L + U)　　B<sub>GS</sub> = −(D + L)⁻¹U<br>任意初始误差都趋于零，等价于 Bᵏ → 0，也等价于 ρ(B) &lt; 1。</aside>
+<p>将两行分别除以对角元，记 p = a₁₂/a₁₁，q = a₂₁/a₂₂。两法第一分量的新误差都是 −p e₂。第二分量在 Jacobi 中为 −q e₁，在 GS 中为 pq e₂。于是 Jacobi 的特征方程为 λ² = pq，GS 的特征值为 0 和 pq。</p>
+<div class="pair"><img src="../figures/jacobi_phase.png"><img src="../figures/gs_phase.png"></div>
+<small>图 1　两法收敛区相同。黑线为 |pq| = 1，虚线框内为严格行对角占优区。用 49 × 49 个参数点的数值特征值检验解析式，再按公式绘制热力图。</small>
+<h2>二维的平方关系与占优条件</h2>
+<p>因此 ρ(GS) = |pq| = ρ(Jacobi)²。星形点 (2, 0.75) 给出课件中的 √1.5，两法均无法保证收敛。圆点 (2, 0.2) 的第一行不占优，但 |pq| = 0.4，两法均收敛。严格行对角占优是充分条件。</p>
+<footer>Jacobi 与 Gauss–Seidel　/　二维相图<span>1　/　5</span></footer>
+</section>
+<section>
+<header>高级工程数学　/　第 4 题 <span>02　渐近速度</span></header>
+<h1>尾段误差能否还原谱半径？</h1>
+<p>若初始误差含有模最大的特征值对应的分量，且该分量在后期占主导，则误差的对数曲线近似一条斜率为 log ρ 的直线。若初始误差恰好避开主导方向，实测衰减可能更快。为此，每个系统都从三个方向出发。</p>
+<h2>样本与测量</h2>
+<p>取 3、8、10、30 阶，每阶构造一般、严格行对角占优、对称正定、Jacobi 迭代矩阵对称及瞬态放大五类矩阵，每类 20 个。预设 x* 并令 b = Ax*。初始误差分别取归一化的全 1 向量、随机向量和末坐标单位向量，共 2,400 条轨迹。</p>
+<p>记 Eₖ = ‖eₖ‖₂ / ‖e₀‖₂。剔除舍入误差主导的末段后，选剩余轨迹后半段且在峰值之后的点，至少 6 点才拟合。对斜率 s，计算 |s − log ρ| / |log ρ|，先对同一矩阵的可用方向取中位数，再对矩阵汇总。</p>
+<img src="../figures/slope_comparison.png">
+<small>图 2　按迭代矩阵 B 的正规性分组。左图每点代表一个矩阵与方法的组合，右图展示初值之间的差异。正规性由 BᵀB 与 BBᵀ 的相对偏差判断。</small>
+<table>
+<tr><th>方法与分组<th>矩阵数<th>ρ &lt; 1<th>可拟合<th>平均相对误差<th>最大相对误差
+<tr><td>Jacobi 正规<td>80<td>80<td>80<td>0.0055%<td>0.379%
+<tr><td>Jacobi 非正规<td>320<td>188<td>188<td>0.104%<td>1.419%
+<tr><td>GS 非正规<td>400<td>325<td>304<td>0.416%<td>9.803%
+</table>
+<p>80 个正规样本全部低于 5% 的误差目标。GS 的 325 个收敛样本中，21 个未取得可用拟合，均未计入误差均值。非零前向 GS 迭代矩阵的第一列为零，正规性会迫使第一行也为零，递推将得到零矩阵，故没有非零正规 GS 对照。</p>
+<footer>数据　matrix_summary.csv · matrix_fits.csv · matrix_runs.csv<span>2　/　5</span></footer>
+</section>
+<section>
+<header>高级工程数学　/　第 4 题 <span>03　两个反例</span></header>
+<h1>收敛不保证误差逐步下降</h1>
+<h2>三阶正定矩阵上，两种方法给出相反结论</h2>
+<p>取 A = 0.2I + 0.8 <b>1</b><b>1</b>ᵀ，其中 <b>1</b> 为全 1 列向量。即对角元为 1、其余元素为 0.8 的三阶矩阵。A 的特征值为 2.6、0.2、0.2，故正定。令 x* 为全 1 向量、x₀ = 0。此时 Jacobi 的初始误差恰好沿特征值 −1.6 的方向，每一步翻转符号，范数放大 1.6 倍。</p>
+<img src="../figures/matrix_errors.png">
+<small>图 3　左侧为八阶对照样本，右侧为三阶正定反例。GS 的特征值为 0、0.704 ± 0.128i，谱半径约 0.716，第 43 轮 Eₖ 首次不超过 10⁻⁶。二维平方关系在这里失效。</small>
+<h2>两种方法都收敛时，前七轮仍可能放大误差</h2>
+<p>八阶样本 08_transient_00 的超对角线把末坐标的初始误差逐级传向首坐标。Jacobi 和 GS 的谱半径分别约为 0.737 和 0.543，但峰值分别为初始误差的 65.69 和 68.00 倍。若改从首坐标单位向量出发，两法一步就消去误差。</p>
+<img src="../figures/transient.png">
+<small>图 4　取末坐标单位向量。将误差最后一次高于初始值的下一轮记为瞬态结束，Jacobi 为第 20 轮，GS 为第 14 轮。由此可见，只观察前几轮可能误判收敛性。</small>
+<footer>数据　counterexample.csv · matrix_examples.csv<span>3　/　5</span></footer>
+</section>
+<section>
+<header>高级工程数学　/　第 4 题 <span>04　对角扫描与图模型</span></header>
+<h1>增大对角元，何时开始收敛？</h1>
+<p>固定一个十阶零对角随机矩阵 R（种子 42），令 A = tI + R。取 x* 为全 1 向量，x₀ = 0，并随 t 更新 b = Ax*。当 t &gt; 0 时，B<sub>J</sub> = −R/t，因而 Jacobi 的临界值为 ρ(R) ≈ 1.745。严格行对角占优则要求 t 超过 R 的最大绝对行和 4.9345。</p>
+<img src="../figures/diagonal_scan.png">
+<small>图 5　扫描 t = 1 至 6，步长 0.05，增补 1.73 和 1.74。右图按相对初始误差 Eₖ 首次不超过 10⁻⁶ 计数。表中破折号表示未达到阈值。</small>
+<table>
+<tr><th>t<th>ρ(Jacobi)<th>ρ(GS)<th>Jacobi 轮数<th>GS 轮数
+<tr><td>1.74<td>1.0029<td>0.9834<td>—<td>780
+<tr><td>1.75<td>0.9971<td>0.9727<td>4,483<td>477
+<tr><td>2.00<td>0.8725<td>0.7559<td>95<td>47
+<tr><td>5.00<td>0.3490<td>0.1410<td>13<td>8
+</table>
+<p>在 t = 1.75 时，两法都已收敛，离严格占优仍有很大距离。将 t 从 1.75 提高到 2，Jacobi 所需轮数从 4,483 降至 95。接近临界点时，谱半径的微小变化就能显著改变计算量。</p>
+<h2>把标签传播写成线性方程组</h2>
+<p>令 W 为非负、无自环的图权重矩阵，按节点度归一化得到 S = D⁻¹W。两张图均无孤立点，已检查 S 的对角为零且行和为 1。因此 S 的全 1 特征向量对应特征值 1，且无穷范数为 1，故 ρ(S) = 1。</p>
+<aside>求解 (I − αS)F = Y，其中 Y 在种子行填入独热标签，其他行置零。系数矩阵严格行占优，裕度为 1 − α。Jacobi 更新为 Fₖ₊₁ = αSFₖ + Y，谱半径恰为 α。GS 在同一轮使用已更新的行，两法收敛到同一解。</aside>
+<footer>数据　diagonal_scan.csv · graph_checks.csv<span>4　/　5</span></footer>
+</section>
+<section>
+<header>高级工程数学　/　第 4 题 <span>05　图标签传播</span></header>
+<h1>更快求解，能否提高分类准确率？</h1>
+<p>Zachary 俱乐部按互动次数加权，34 人中每类标记 2 人。Cora 将引用边无向化，在最大分量每类取 20 篇，其余 77 个分量各取 1 篇，共标记 217 篇。两法从零矩阵出发，使用相同的 10 次划分，仅在隐藏节点上评价。</p>
+<img src="../figures/zachary_diffusion.png">
+<small>图 6　首次划分下的 Zachary 网络。节点获得正分数仅表示标签已传播到该节点。Cora 在 α = 0.9 时第 9 轮已全覆盖，Jacobi 残差到第 132 轮才达标。</small>
+<h2>理论参考轮数与实测轮数</h2>
+<p>每格按“理论 / 实测均值”列出轮数。理论值取 ⌈log(10⁻⁶) / log ρ⌉，对 Jacobi 是最大元素相对残差的上界，对 GS 仅为渐近参考。实测取残差首次不超过 10⁻⁶ 的轮次。两法各组的平均准确率相同，合并列示。</p>
+<table>
+<tr><th>网络<th>α<th>Jacobi<th>GS<th>平均准确率
+<tr><td>Zachary<td>0.50<td>20 / 17.2<td>11 / 10.4<td>93.67%
+<tr><td>Zachary<td>0.90<td>132 / 108.7<td>67 / 58.8<td>76.00%
+<tr><td>Zachary<td>0.99<td>1375 / 1135.2<td>688 / 603.4<td>50.33%
+<tr><td>Cora<td>0.50<td>20 / 20<td>11 / 11<td>72.10%
+<tr><td>Cora<td>0.90<td>132 / 132<td>67 / 67<td>72.88%
+<tr><td>Cora<td>0.99<td>1375 / 1375<td>689 / 688<td>67.00%
+</table>
+<p>GS 在六组实验中都减少了迭代轮数，但每轮需要三角求解。以 Cora 的 α = 0.9 为例，归档运行的耗时中位数为 Jacobi 25.05 ms、GS 26.78 ms。两种求解器的差别主要体现在求解过程。调整 α 会改变方程本身，最高平均准确率对应的 α 也因图而异。本实验只比较同一图的不同标签划分。</p>
+<small>依据与复现　高级工程数学 10 月 8 日、15 日讲义及项目第 4 题。Zhou 等，Learning with Local and Global Consistency，NeurIPS 2003，采用行归一化变体。数据来自 NetworkX 与 pygcn，详见《实验方法》。Codex 辅助编程、核验、制图及报告整理。</small>
+<footer>数据　graph_summary.csv · 标签传播对照表.csv<span>5　/　5</span></footer>
+</section></html>

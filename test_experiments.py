@@ -8,12 +8,12 @@ from scipy import sparse
 from scipy.sparse.linalg import spsolve
 from threadpoolctl import threadpool_limits
 
-from experiment_io import TOL, METHODS, RESULTS, read_table
+from experiments.experiment_io import TOL, METHODS, RESULTS, read_table
 from iteration_matrix import jacobi_matrix, gs_matrix, spectral_radius
-from matrix_experiments import fixed_point, fit_tail, normal_defect, trajectory
+from experiments.matrix_experiments import fixed_point, fit_tail, normal_defect, trajectory
 from matrix_generator import parameter_matrix, matrix_samples, transient_matrix
-from graph_data import zachary, cora, make_rhs, seed_mask, make_graph
-from label_propagation import Propagator, SPLITS, ALPHAS, maxnorm, iterate
+from experiments.graph_data import zachary, cora, make_rhs, seed_mask, make_graph
+from experiments.label_propagation import Propagator, SPLITS, ALPHAS, maxnorm, iterate
 
 
 class DenseTests(unittest.TestCase):
@@ -106,7 +106,7 @@ class GraphTests(unittest.TestCase):
                 actual = s.step(method,x,Y)
                 for i in range(2):
                     B,c = fixed_point(A,Y[:,i],method)
-                    np.testing.assert_allclose(actual[:,i],B@x[:,i]+c,atol=1e-13)
+                    np.testing.assert_allclose(actual[:,i],np.dot(B, x[:,i]) + c,atol=1e-13)
                 ref = np.linalg.solve(A,Y)
                 F,kr,ke,_,history,_ = iterate(s,method,Y,ref)
                 self.assertLessEqual(maxnorm(A@F-Y),TOL)

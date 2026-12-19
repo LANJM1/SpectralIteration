@@ -6,7 +6,7 @@ from pathlib import Path
 
 import numpy as np
 
-from experiment_io import read_table, save_table, ROOT, FIGURES, RESULTS
+from experiments.experiment_io import read_table, save_table, ROOT, FIGURES, RESULTS
 
 
 def find(rows, **keys):

@@ -8,7 +8,7 @@ import numpy as np
 from scipy import sparse
 from scipy.sparse.csgraph import connected_components
 
-from experiment_io import DATA
+from experiments.experiment_io import DATA
 
 BASE = ('https://raw.githubusercontent.com/tkipf/pygcn/'
         '1600b5b748b3976413d1e307540ccc62605b4d6d/data/cora/')

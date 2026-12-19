@@ -10,10 +10,10 @@ import numpy as np
 from PIL import Image
 from threadpoolctl import threadpool_limits
 
-from graph_data import zachary, cora, seed_mask
-from label_propagation import SPLITS
-from experiment_io import RESULTS, FIGURES, save_table
-from plot_results import INK, TICK, style, save
+from experiments.graph_data import zachary, cora, seed_mask
+from experiments.label_propagation import SPLITS
+from experiments.experiment_io import RESULTS, FIGURES, save_table
+from experiments.plot_results import INK, TICK, style, save
 
 PALETTE = ['#007e8d','#e06429','#6347af','#bc376a','#c3980c','#3572cb','#4f9229']
 GRAY = '#ccd4df'
@@ -140,7 +140,7 @@ def animation(g, coords, mask, steps, tensor, trace):
 
 
 def draw_diffusion():
-    from experiment_io import read_table
+    from experiments.experiment_io import read_table
     style()
     FIGURES.mkdir(exist_ok=True)
     trace = {int(r['k']):float(r['relative_residual']) for r in read_table('graph_first_trace.csv')

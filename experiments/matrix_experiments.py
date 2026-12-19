@@ -3,7 +3,7 @@ from collections import defaultdict
 import numpy as np
 from threadpoolctl import threadpool_limits
 
-from experiment_io import METHODS, TOL, save_table
+from experiments.experiment_io import METHODS, TOL, save_table
 from iteration_matrix import jacobi_matrix, gs_matrix, spectral_radius, split_matrix
 from matrix_generator import matrix_samples, off_diagonal, shifted_matrix
 
@@ -27,7 +27,7 @@ def fixed_point(A, b, method):
 def normal_defect(B):
     """Scale-free Frobenius commutator, with zero matrix counted as normal."""
     scale = np.linalg.norm(B, 'fro') ** 2
-    return float(np.linalg.norm(B.T @ B - B @ B.T, 'fro') / scale) if scale else 0.0
+    return float(np.linalg.norm(np.dot(B.T, B) - np.dot(B, B.T), 'fro') / scale) if scale else 0.0
 
 
 def trajectory(A, b, B, c, x_star, x0, max_steps=CAP):
@@ -91,8 +91,8 @@ def fit_tail(errors, rho, fit_floor=FLOOR):
     y = np.log(errors[start:end + 1])
     centered = k - k.mean()
     delta = y - y.mean()
-    slope = float(centered @ delta / (centered @ centered))
-    den = float(delta @ delta)
+    slope = float(np.dot(centered, delta) / np.dot(centered, centered))
+    den = float(np.dot(delta, delta))
     if np.ptp(y) <= 1e-12:
         out['fit_status'] = 'flat'
         return out
