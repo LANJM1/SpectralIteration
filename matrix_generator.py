@@ -48,7 +48,7 @@ def dominant_matrix(size, seed=None, margin=1.0, *, radius=None):
 
 def spd_matrix(size, seed=None):
     factor = random_matrix(size, seed)
-    return factor.T @ factor + np.eye(size)
+    return np.dot(factor.T, factor) + np.eye(size)
 
 
 def _check_radius(size, radius):

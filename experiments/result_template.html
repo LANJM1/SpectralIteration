@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谱半径与迭代收敛性 · 统计实验与图标签传播</title>
+<style>
+:root{--ink:#132f47;--muted:#48617a;--line:#d3e0e7;--accent:#006d66;--blue:#174f96}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f2f5f6;font:16px/1.8 "Microsoft YaHei","PingFang SC",system-ui,sans-serif}
+main{background:white;max-width:1130px;margin:0 auto;padding:0 clamp(16px,5.5vw,78px);border-top:6px solid var(--accent)}
+nav{display:flex;flex-wrap:wrap;gap:.6em 1.8em;padding:1em 0;border-bottom:1px solid var(--line);font-size:.9em}
+a{color:var(--accent);text-underline-offset:.24em}
+nav a{text-decoration:none;font-weight:650}
+section{padding:2.4em 0;border-bottom:1px solid var(--line)}
+.kicker{color:var(--accent);font-size:.82em;font-weight:700;letter-spacing:.09em;margin-bottom:.7em}
+h1,h2,h3{line-height:1.32;margin:.1em 0 .48em;text-wrap:balance}
+h1{font-size:clamp(28px,3.9vw,43px)}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:1.14em;margin:1.5em 0 .5em}
+p{margin:.52em 0 .86em}strong{color:var(--accent)}.lead{font-size:1.1em;margin:.8em 0 1.4em}
+.small,figcaption{color:var(--muted);font-size:.86em;line-height:1.75}
+figure{margin:1.2em 0}img{display:block;width:100%;height:auto}figcaption{margin:.25em 0}
+.scroll{overflow:auto;margin:.85em 0;border-top:2px solid var(--ink)}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:.89em;font-variant-numeric:tabular-nums}
+td,th{padding:.56em .72em;text-align:right;border-bottom:1px solid var(--line)}
+th{background:#eff5f7;font-weight:650}td:first-child,th:first-child{text-align:left}
+.formula{font:1.13em/1.7 Georgia,"Times New Roman",serif;padding:.55em .9em;background:#eff6f6;border-left:3px solid var(--accent);overflow-wrap:anywhere}
+.controls,.readout{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.controls{padding:12px 0;border-top:1px solid var(--line)}
+select,button{background:white;color:var(--ink);border:1px solid #9eb4c2;border-radius:5px;padding:6px 12px;font:inherit;cursor:pointer}
+button{min-width:5.4em;background:var(--accent);color:white;border:1px solid var(--accent)}
+input[type=range]{flex:1;min-width:140px;accent-color:var(--accent)}
+.readout{font-variant-numeric:tabular-nums;background:#f0f6f6;padding:6px 13px;justify-content:space-between;font-size:.95em}
+canvas{width:100%;max-width:740px;margin:4px auto 0;display:block}
+#legend{display:flex;gap:1.5em;justify-content:center;font-size:.88em;flex-wrap:wrap}
+details{margin:.9em 0}summary{cursor:pointer;font-weight:bold;color:var(--accent)}
+.print{display:none}
+@media(max-width:650px){body{font-size:14px}.controls{gap:8px}#legend{gap:.6em}.readout{gap:.5em}h1{font-size:26px}}
+@page{size:A4;margin:13mm 14mm}
+@media print{
+ body{font-size:9pt;line-height:1.53;background:white}main{padding:0;border:0}
+ nav,.screen,details{display:none}.print{display:block}section{padding:.35em 0;border:none;break-after:page}
+ section:last-of-type{break-after:auto}h1{font-size:22pt}h2{font-size:17pt}
+ figure{margin:.85em 0;break-inside:avoid}figure img{max-height:78mm;object-fit:contain}
+ .scroll{overflow:visible}td,th{padding:.45em .4em}a{text-decoration:none;color:var(--ink)}
+ h3{margin-top:1.1em}p{margin:.48em 0}.kicker{font-size:9pt}
+}
+</style>
+</head>
+<body><main>
+<nav><a href="#overview">分类效果</a><a href="#replay">传播回放</a><a href="#cost">收敛代价</a><a href="#matrix">矩阵统计</a><a href="#limits">反例与扫描</a></nav>
+<section id="overview">
+<div class="kicker">高级工程数学　 /　 第 4 题　 /　 实验记录　 01</div>
+<h1>谱半径与迭代收敛性</h1>
+<p class="lead">在同一张图上，Jacobi 和 Gauss–Seidel（GS）要迭代多少轮才能得到稳定的分类？在两个数据集、三个传播参数和十次种子划分中，两种算法的<strong>隐藏节点预测全部一致</strong>。GS 轮数较少，计算耗时还受到每轮更新方式的影响。</p>
+<h3>同一批隐藏节点上的配对比较</h3>
+[[scores]]
+<p class="small">轮数取相对残差首次不超过 10⁻⁶ 时的 10 次均值。准确率按每次划分的隐藏节点计算，给出均值和样本标准差。最右列仅评估最大连通分量内的隐藏节点。</p>
+<figure><img src="[[graph_accuracy]]" alt="两个数据集三种传播参数的准确率分布及多数类基线"></figure>
+<p><strong>传播参数没有统一的最优值。</strong> 在这三档设置中，Zachary 在 α = 0.5 时平均准确率最高。Cora 从 0.5 提高至 0.9 时，十次划分中八次改善，平均提高 0.78 个百分点，但 Jacobi 从 20 轮增至 132 轮。α 增至 0.99 后，两图准确率均下降。</p>
+<h3>实验范围与基线</h3>
+<p>Zachary 保留 34 名成员间 78 条关系的原始权重，每类选 2 人作为种子。Cora 使用 2708 篇论文的引用关系，5429 条引用合并为 5278 条无向边，不使用词向量。最大分量中每类抽 20 篇，其余 77 个分量各均匀抽 1 篇，共 217 个种子。</p>
+<p class="small">基线用种子中的多数类预测所有隐藏节点，并列时取类别字典序第一项。只在构造分层划分及最终评估时使用真标签。相同划分跨参数复用，这些均值是描述性统计，不能作为独立调参后的泛化结果，也不能直接与其他标签划分的排行榜比较。</p>
+</section>
+<section id="replay">
+<div class="kicker">02　 /　 图上标签传播</div>
+<h2>少量已知标签怎样影响整张图？</h2>
+<p>以非负边权 W 表示无自环、无孤立点的关系图，按行归一化得到 S = D<sub>g</sub><sup>−1</sup>W。Y 仅在种子行写入独热标签，其他行全为零。所有类别分数从零开始，每轮均更新种子行。</p>
+<div class="formula">(I − αS) F = Y　　F<sub>J</sub><sup>(k+1)</sup> = αS F<sub>J</sub><sup>(k)</sup> + Y</div>
+<p>令 S = S<sub>L</sub> + S<sub>U</sub>，分别取严格下、上三角。GS 按固定的节点次序求解 (I − αS<sub>L</sub>) F<sup>(k+1)</sup> = αS<sub>U</sub>F<sup>(k)</sup> + Y，较早更新的节点在同一轮就能影响后面的节点。最终取各行最大分数对应的类别。</p>
+<div class="screen">
+<h3>Zachary 首次划分的实际迭代快照</h3>
+<div class="controls">
+<label>方法 <select id="method"><option>Jacobi</option><option>GS</option></select></label>
+<label>α <select id="alpha"><option value="50">0.50</option><option value="90" selected>0.90</option><option value="99">0.99</option></select></label>
+<button type="button" id="play">播放</button>
+<input type="range" id="range" aria-label="按保存的迭代快照回放" min="0" value="1" step="1">
+</div>
+<div class="readout"><b id="iter"></b><span id="coverage"></span><span id="res"></span></div>
+<canvas width="1440" height="908" id="graph" aria-label="Zachary 标签扩散示意，深色外圈表示种子"></canvas>
+<div id="legend"><span style="color:#007e8d">● Mr. Hi</span><span style="color:#c24d11">● Officer</span><span style="color:#67788c">● 未到达</span><span>◎ 种子</span></div>
+<p class="small">拖动滑块查看保存的轮次。后期按较大间隔采样，节点编号为 NetworkX 的 0–33。每个节点颜色代表当前最高分，颜色越深表示两类分数的相对差距越大。图上不展示隐藏节点真值。</p>
+</div>
+<figure class="print"><img src="[[zachary_diffusion]]" alt="Zachary 扩散分帧图"></figure>
+<div class="screen" id="cora">
+<h3>Cora 全图动画</h3>
+<p class="small">固定第一组种子，Jacobi 取 α = 0.9。左侧是最大连通分量，中间是其余 77 个分量。右侧按每篇论文当前得分最高的类别计数，尚未获得分数的论文不计入任何类别。</p>
+[[cora_movie]]
+</div>
+<figure class="print"><img src="[[cora_diffusion]]" alt="Cora 最大分量在第 1、3、132 轮的类别分数"></figure>
+<p>第 9 轮，Cora 全图 2,708 篇论文首次全部获得非零分数。此时相对残差仍约为 0.387。直到第 132 轮，残差才首次降至 10⁻⁶ 以下。</p>
+<p class="small">模型采用 Zhou 等人讨论的随机游走变体。固定相同的 S 时，右端乘 (1 − α) 只缩放所有分数，不改变最终分类。行归一化与对称归一化一般会给出不同的分数。</p>
+</section>
+<section id="cost">
+<div class="kicker">03　 /　 收敛代价</div>
+<h2>轮数减少，计算时间也会缩短吗？</h2>
+<p>两张图均通过零对角、非负性和行和检查。A = I − αS 的严格行对角占优裕度为 1 − α，三个参数下分别为 0.5、0.1 和 0.01，两种方法均收敛。Jacobi 谱半径等于 α，GS 谱半径从真实的稀疏迭代算子估计。</p>
+[[cost]]
+<p class="small">三列成对数据均按 Jacobi / GS 排列。轮数参考值为 ⌈log(10⁻⁶) / log ρ⌉，对 Jacobi 是上界，对 GS 是渐近估计。耗时仅累计更新与残差计算，剔除数据准备、分解预处理、直接解和额外误差监测。运行环境会影响计时。</p>
+<figure><img src="[[graph_residuals]]" alt="按数据集、传播参数分组的相对残差曲线"></figure>
+<h3>为什么 Cora 恰好达到 Jacobi 上界？</h3>
+<p>定义 ‖·‖<sub>max</sub> 为最大元素绝对值。若 R<sub>k</sub> = Y − AF<sup>(k)</sup>，则从零初值出发，Jacobi 满足 R<sub>k</sub> = (αS)<sup>k</sup>Y。S 每行都是凸组合，所以相对残差至多为 α<sup>k</sup>。Cora 有 57 个只有两个节点的分量，每个分量恰有一个种子，S 只会交换两行。该分量的最大残差恰为 α<sup>k</sup>，从而全图每一轮都达到上界。</p>
+<p>分类在 ‖R<sub>k</sub>‖<sub>max</sub> / ‖Y‖<sub>max</sub> 首次达标时冻结。另以稀疏直接解 F* 检查 ‖F<sup>(k)</sup> − F*‖<sub>max</sub> / ‖F*‖<sub>max</sub>。停止时最大相对误差为 [[max_error]]，直接解最大残差为 [[ref_res]]。两项停止条件不能混用。</p>
+</section>
+<section id="matrix">
+<div class="kicker">04　 /　 随机矩阵实验</div>
+<h2>谱半径能解释后期误差衰减吗？</h2>
+<p>由 A = D + L + U 得 B<sub>J</sub> = −D<sup>−1</sup>(L + U)，B<sub>GS</sub> = −(D + L)<sup>−1</sup>U。对 x<sup>(k+1)</sup> = Bx<sup>(k)</sup> + c 减去固定点，得到 e<sup>(k)</sup> = B<sup>k</sup>e<sup>(0)</sup>。对任意初值收敛到唯一解的充要条件是 ρ(B) &lt; 1。若 B 可以对角化且主导模态被激发，后期对数误差斜率可接近 log ρ(B)。</p>
+<p>沿用五类生成器，在 3、8、10、30 阶每类各取 20 个矩阵，共 400 个。每个矩阵分别运行两种方法和三个初始方向，共 2400 条轨迹。预设 x*，取 b = Ax*，直接求解仅用于复核。归一化误差 E<sub>k</sub> = ‖x<sup>(k)</sup> − x*‖₂ / ‖x<sup>(0)</sup> − x*‖₂。</p>
+[[matrices]]
+<p class="small">正规性按 B 判定。先在每个初值上计算 |实测斜率 − log ρ| / |log ρ|，每个矩阵取可用方向的中位数，再对矩阵等权汇总。非零前向 GS 迭代矩阵没有正规样本。21 个收敛的 GS 样本衰减过快，所有方向都不足 6 个有效拟合点。</p>
+<figure><img src="[[slope_comparison]]" alt="理论斜率与实际斜率散点图及各个方向的偏差分布"></figure>
+<h3>拟合窗口与例外</h3>
+<p>仅取 0 &lt; ρ &lt; 1 的轨迹，在进入舍入敏感区之前，选后半段与峰值之后的交集，用普通最小二乘拟合 log E<sub>k</sub>。记录首尾轮次和 R²，不按拟合效果筛样。最大条件数为 [[peak_cond]]，精度保护值随条件数提高。非正规矩阵另记峰值轮次、放大倍数及恢复至初始误差以内的轮次。</p>
+<p>正规 Jacobi 的 [[n_normal]] 条单次拟合中，[[below]] 条偏差低于 5%，最大为 [[worst]]。最大偏差来自三阶样本的随机初始方向，进入精度保护区前只有六个尾段点。以矩阵为单位的中位数会掩盖这种初值差异，原始记录已保留。</p>
+<details><summary>查看开题阶段的二维解析相图</summary>
+<p>归一化后，Jacobi 的两个特征值满足 λ² = pq，GS 的特征值为 0、pq。因此 ρ<sub>GS</sub> = |pq| = ρ<sub>J</sub>²。课件发散点为 (2, 0.75)，仓库中的非占优收敛点为 (2, 0.2)。平方关系不直接推广到任意高阶矩阵。</p>
+<div style="display:flex"><img style="width:50%" src="[[jacobi_phase]]" alt="Jacobi 相图"><img style="width:50%" src="[[gs_phase]]" alt="GS 相图"></div></details>
+</section>
+<section id="limits">
+<div class="kicker">05　 /　 反例与敏感性实验</div>
+<h2>矩阵结构怎样改变收敛行为？</h2>
+<p>三阶反例取对角元全为 1、非对角元全为 0.8 的矩阵。其特征值为 0.2、0.2 和 2.6，故对称正定。令 x* 为全 1 向量且从零开始，Jacobi 沿全 1 方向以 1.6 倍放大误差。GS 的谱半径约 0.71554，第 43 轮相对误差降至 10⁻⁶ 以内。</p>
+<figure><img src="[[matrix_errors]]" alt="八阶收敛例与三阶反例的实际误差曲线"></figure>
+<p>非正规矩阵即使 ρ &lt; 1 也可能先放大误差。图示八阶样本从末坐标单位误差出发，Jacobi 和 GS 都在第 7 轮到达峰值，分别放大至初始误差的 65.7 和 68.0 倍。</p>
+<figure><img src="[[transient]]" alt="八阶非正规样本的瞬态与实际尾段拟合"></figure>
+<p>在 103 个 t 值上保持 R 不变。Jacobi 谱半径等于 ρ(R)/t，收敛阈值约 1.745。t = 1.73 时只有 GS 收敛，t = 2 时两法分别用 95 和 47 轮达到误差容差，此时仍未满足严格行对角占优。占优给出充分条件，实际收敛区可以更大。</p>
+<figure><img src="[[diagonal_scan]]" alt="对角强度扫描中的谱半径和实测轮数"></figure>
+<p class="small">依据与数据　<a href="https://engineering-math-2026-fulltime.pages.dev/report-guides/project-ideas/#4-jacobi-gauss-seidel">课程第 4 题</a> · 10 月 8 日和 15 日讲义 · <a href="https://proceedings.neurips.cc/paper/2003/file/87682805257e619d49b8e0dfdc14affa-Paper.pdf">Zhou 等，2003</a> · <a href="https://networkx.org/documentation/stable/reference/generated/networkx.generators.social.karate_club_graph.html">NetworkX</a> · <a href="https://github.com/tkipf/pygcn/tree/1600b5b748b3976413d1e307540ccc62605b4d6d/data/cora">Cora 数据镜像</a>。三阶矩阵取自本地 Jacobi 与梯度下降思路材料，另行核算 GS。Codex 辅助编写代码、执行实验、作图和整理说明。详细复现方法见项目 README。</p>
+</section>
+</main>
+<script>
+const data = [[replay]];
+const get = id=>document.getElementById(id);
+const canvas=get("graph"),ctx=canvas.getContext("2d");
+const points=data.xy.map(p=>[720+402*p[0],454-380*p[1]]);
+const slider=get("range"), method=get("method"), alpha=get("alpha"), play=get("play");
+let shots,timer=null;
+function draw(){
+ const shot=shots[Number(slider.value)];
+ ctx.clearRect(0,0,1440,908);
+ ctx.strokeStyle="#c4cfda";ctx.lineWidth=2.2;
+ for(const [u,v] of data.edges){ctx.beginPath();ctx.moveTo(...points[u]);ctx.lineTo(...points[v]);ctx.stroke()}
+ let count=0;
+ points.forEach(([x,y],i)=>{
+  const [a,b]=shot.f[i], scored=a+b>0;
+  if(scored) count++;
+  ctx.beginPath();ctx.arc(x,y,32,0,2*Math.PI);
+  ctx.fillStyle="#fff";ctx.fill();ctx.fillStyle=scored?(a>=b?"#007e8d":"#d5581f"):"#ccd4df";
+  ctx.globalAlpha=scored ? .63+.37*Math.abs(a-b)/(a+b) : 1;
+  ctx.fill();ctx.globalAlpha=1;ctx.lineWidth=data.seed[i]?5:3;ctx.strokeStyle=data.seed[i]?"#132f47":"#fff";ctx.stroke();
+  ctx.textAlign="center";ctx.textBaseline="middle";ctx.font="bold 24px Arial";
+  ctx.fillStyle=scored?"white":"#29435a";ctx.fillText(i,x,y+1);
+ });
+ get("iter").textContent="第 "+shot.k+" 轮 / 共 "+shots[shots.length-1].k+" 轮";
+ get("coverage").textContent="已到达 "+count+" / 34";
+ get("res").textContent="相对残差 "+shot.res.toExponential(3);
+}
+function stop(){clearInterval(timer);timer=null;play.textContent="播放"}
+function reset(){stop();shots=data.runs[alpha.value+method.value];slider.max=shots.length-1;slider.value=1;draw()}
+alpha.onchange=method.onchange=reset;
+slider.oninput=()=>{stop();draw()};
+play.onclick=()=>{if(timer!==null){stop();return}
+ if(Number(slider.value)===shots.length-1){slider.value=0;draw()}
+ play.textContent="暂停";timer=setInterval(()=>{slider.value=Number(slider.value)+1;draw();
+ if(Number(slider.value)===shots.length-1)stop()},750)};
+reset();
+</script></body></html>
